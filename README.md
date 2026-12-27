@@ -1,48 +1,82 @@
-# Proyecto Métodos Numéricos
+# Simulador de trayectoria de proyectil
 
-## Integrantes
-- **Adrian Correa**  
-- **Stiv Quishpe**  
-- **Ian Oñate**   
-- **Jorge Yanez**
+[![CI](https://github.com/stiv001/simulador-trayectoria-proyectil/actions/workflows/ci.yml/badge.svg)](https://github.com/stiv001/simulador-trayectoria-proyectil/actions/workflows/ci.yml)
 
-## Descripción
-Un avión vuela con velocidad $V$ a $H_a$ metros del suelo en dirección a un cañón, como se muestra en la figura.  
+Un avión vuela en horizontal y suelta un proyectil antes de llegar a un cañón. Este programa en Python calcula **dónde impacta** (en el suelo, en una pared o en el fondo del cañón) y lo muestra en una animación.
 
-El cañón tiene forma de trapecio isósceles invertido, con una altura $H_c$, un largo $L$ y un ángulo $\\alpha$ con respecto al horizonte.  
-Cuando el avión se encuentra a una distancia $d$, el cañón suelta una bomba.  
+> **English:** Python simulator that computes and animates where a projectile dropped from a plane hits a trapezoidal canyon. Group project for a Numerical Methods course.
 
-![Cañón y trayectoria del avión](im2.png)  
+![Animación del simulador](docs/demo.gif)
 
-## Objetivo
-- Graficar la trayectoria de la bomba y mostrar el punto donde impacta, ya sea este dentro o fuera del crater.
+## Cómo usarlo
 
-## Informe del Proyecto 
-Accede al informe del proyecto atraves del siguiente enlace
+Necesita Python 3.10 o superior.
 
-[![Haz clic para ver el video](Imagen3.png)](Informe_sobrevuelo.pdf)
+```bash
+pip install -r requirements.txt
+python simulador.py
+```
 
-## Descripcion codigo
-Este código simula la trayectoria de una bomba lanzada desde un avión en vuelo sobre un terreno con un cráter. Usa una interfaz gráfica para ingresar parámetros como la altura del avión, el ángulo del cráter, y la velocidad inicial de la bomba. Luego, genera una animación que muestra el movimiento del avión y la caída de la bomba, detectando colisiones con el terreno y las paredes del cráter.
+Se abre una ventana para cambiar los datos y repetir la simulación. También funciona sin ventana:
 
+```bash
+python simulador.py --distancia 350 --angulo 60 --guardar salida.gif
+```
 
-<a href="https://github.com/stiv001/Proyecto-metodos/blob/main/Proyecto.ipynb">
-  <img src="link.jpg" alt="Haz clic para ver el video" width="150">
-</a>
+## El problema
 
-## Documentacion
-Hacer click en la imagen
+| Dato | Significado |
+|---|---|
+| hₐ | Altura del avión sobre el suelo |
+| V | Velocidad horizontal del avión |
+| d | Distancia al borde del cañón al soltar el proyectil |
+| h꜀ | Profundidad del cañón |
+| L | Ancho del fondo del cañón |
+| α | Ángulo de las paredes |
 
-[![Haz clic para ver el video](Imagen3.png)](Documentacion.pdf)
+![Figura del enunciado](docs/enunciado.png)
 
-## Presentacion del Proyecto
+Sin resistencia del aire, la altura en función de la distancia es:
 
-<a href="https://www.canva.com/design/DAGX5xTybn8/irjvjereVYqLB5qGz30e9w/edit">
-  <img src="canva.jpg" alt="Haz clic para abrir Canva" width="150">
-</a>
+$$y(x) = h_a - \frac{g\,x^2}{2V^2}$$
 
+El punto de impacto es el primer cruce de esa parábola con el terreno. `fisica.py` resuelve la ecuación de segundo grado de cada tramo (suelo, paredes y fondo).
 
-## Video de presentacion 
-Hacer click en la imagen para ver el video
+## Estructura
 
-[![Haz clic para ver el video](Video.png)](Ejecucion.mp4)
+| Ruta | Contenido |
+|---|---|
+| `fisica.py` | Cálculo del impacto, sin dependencias |
+| `simulador.py` | Ventana y animación |
+| `tests/` | Pruebas |
+| `notebook/proyecto_original.ipynb` | Versión entregada en la universidad |
+| `docs/` | [Informe](docs/informe.pdf), [documentación original](docs/documentacion.pdf) y [video](docs/ejecucion.mp4) |
+
+## Pruebas
+
+```bash
+python -m unittest discover -s tests
+```
+
+Comparan la solución exacta con un método numérico independiente (avance a pasos y bisección) en 300 casos al azar.
+
+## Cambios respecto a la entrega original
+
+El cuaderno original y los PDF se conservan como se entregaron. En la versión actual:
+
+- La profundidad del cañón se usa en el cálculo; antes estaba fija en 100 m aunque se cambiara en el formulario.
+- `d`, `L` y hₐ se miden como en la figura del enunciado.
+- El impacto se calcula de forma exacta en lugar de avanzar a saltos de `0.05·V` metros.
+- El avión y el proyectil avanzan a la misma velocidad horizontal.
+- Se puede simular varias veces sin cerrar la ventana.
+
+## Autores
+
+Proyecto grupal de Métodos Numéricos, Escuela Politécnica Nacional (2024):
+
+- Adrián Correa
+- Stiv Quishpe
+- Ian Oñate
+- Jorge Yánez
+
+La reorganización posterior del código y las pruebas son de Stiv Quishpe.
